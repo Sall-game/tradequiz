@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto & Forex Expert Quiz Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: #0B1220;
+            color: white;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+            position: relative;
+            background: linear-gradient(135deg, #0B1220 0%, #1a2332 100%);
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .animated-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .floating-crypto {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #3B82F6, #22C55E);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #94A3B8;
+            margin-bottom: 3rem;
+            max-width: 600px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #3B82F6, #1E40AF);
+            border: none;
+            padding: 1rem 2rem;
+            margin: 0.5rem;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            min-width: 200px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            background: linear-gradient(45deg, #2563EB, #1D4ED8);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #22C55E, #16A34A);
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(45deg, #16A34A, #15803D);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+        }
+
+        .credit {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            color: #64748B;
+            z-index: 20;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 1rem 0;
+            max-width: 800px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            border-color: #3B82F6;
+            background: rgba(59, 130, 246, 0.1);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #22C55E;
+            background: rgba(34, 197, 94, 0.2);
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 600px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #22C55E, #3B82F6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            margin: 1rem 0;
+            font-size: 1.2rem;
+        }
+
+        .beginner { background: linear-gradient(45deg, #EF4444, #DC2626); }
+        .intermediate { background: linear-gradient(45deg, #3B82F6, #2563EB); }
+        .professional { background: linear-gradient(45deg, #8B5CF6, #7C3AED); }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #22C55E, #3B82F6);
+            border-radius: 6px;
+            transition: width 1s ease;
+        }
+
+        .candlestick {
+            position: absolute;
+            width: 4px;
+            background: #22C55E;
+            animation: candleGrow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes candleGrow {
+            0% { height: 20px; }
+            100% { height: 40px; }
+        }
+
+        .crypto-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+
+        .btc { background: linear-gradient(45deg, #F7931A, #FF8C00); }
+        .eth { background: linear-gradient(45deg, #627EEA, #4169E1); }
+
+        .settings-panel {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        input, select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 0.5rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .how-to-play {
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .instruction {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #22C55E;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .level-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .level-item {
+            text-align: center;
+            margin: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2.5rem; }
+            .content { padding: 1rem; }
+            .question { font-size: 1.2rem; }
+            .score-display { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Menu -->
+    <div class="screen active" id="mainMenu">
+        <div class="animated-bg">
+            <div class="floating-crypto" style="top: 10%; left: 10%;">
+                <div class="crypto-icon btc">₿</div>
+            </div>
+            <div class="floating-crypto" style="top: 20%; right: 15%; animation-delay: -2s;">
+                <div class="crypto-icon eth">Ξ</div>
+            </div>
+            <div class="candlestick" style="left: 5%; bottom: 20%; height: 30px;"></div>
+            <div class="candlestick" style="left: 15%; bottom: 15%; height: 45px; background: #EF4444; animation-delay: -1s;"></div>
+            <div class="candlestick" style="right: 10%; bottom: 25%; height: 35px; animation-delay: -0.5s;"></div>
+        </div>
+        
+        <div class="content">
+            <h1 class="title">Crypto & Forex Expert Quiz</h1>
+            <p class="subtitle">Uji kemampuan tradingmu! Siapkah kamu jadi trader sejati?</p>
+            
+            <div>
+                <button class="btn btn-success" onclick="showScreen('quiz')">Start Quiz</button>
+                <button class="btn" onclick="showScreen('howToPlay')">How to Play</button>
+                <button class="btn" onclick="showScreen('settings')">Settings</button>
+                <button class="btn" onclick="showScreen('results')">View Results</button>
+            </div>
+        </div>
+        
+        <div class="credit">Created by Salrynn</div>
+    </div>
+
+    <!-- How to Play -->
+    <div class="screen" id="howToPlay">
+        <div class="content">
+            <h2 class="title" style="font-size: 2.5rem;">How to Play</h2>
+            
+            <div class="how-to-play">
+                <div class="instruction">
+                    <strong>📊 Jawab 15 soal sulit tentang Crypto & Forex</strong>
+                </div>
+                <div class="instruction">
+                    <strong>💰 Setiap jawaban benar = 10 poin</strong>
+                </div>
+                <div class="instruction">
+                    <strong>⚠️ Tidak bisa kembali ke soal sebelumnya</strong>
+                </div>
+                
+                <h3 style="color: #22C55E; margin: 2rem 0 1rem;">Skor akhir menentukan levelmu:</h3>
+                
+                <div class="level-info">
+                    <div class="level-item">
+                        <div class="level-badge beginner">🟢 Beginner</div>
+                        <p>0-60 poin</p>
+                    </div>
+                    <div class="level-item">
+                        <div class="level-badge intermediate">🔵 Intermediate</div>
+                        <p>70-110 poin</p>
+                    </div>
+                    <div class="level-item">
+                        <div class="level-badge professional">🟣 Professional</div>
+                        <p>120-150 poin</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <button class="btn" onclick="showScreen('mainMenu')">Back</button>
+                <button class="btn btn-success" onclick="showScreen('quiz')">Start Quiz</button>
+            </div>
+        </div>
+        
+        <div class="credit">Created by Salrynn</div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div class="screen" id="quiz">
+        <div class="content">
+            <div class="quiz-header">
+                <div>
+                    <span id="questionNumber">Soal 1 dari 15</span>
+                </div>
+                <div>
+                    <span>Skor: <span id="currentScore">0</span></span>
+                </div>
+            </div>
+            
+            <div class="question-card">
+                <div class="question" id="questionText">
+                    Apa fungsi utama leverage dalam trading forex?
+                </div>
+                
+                <div class="options" id="optionsContainer">
+                    <div class="option" onclick="selectOption(this, 0)">
+                        A. Mengurangi risiko kerugian dalam trading
+                    </div>
+                    <div class="option" onclick="selectOption(this, 1)">
+                        B. Memperbesar daya beli dengan modal kecil
+                    </div>
+                    <div class="option" onclick="selectOption(this, 2)">
+                        C. Mengunci profit secara otomatis
+                    </div>
+                    <div class="option" onclick="selectOption(this, 3)">
+                        D. Menghitung spread mata uang
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" id="nextBtn" onclick="nextQuestion()" disabled>Next</button>
+            </div>
+        </div>
+        
+        <div class="credit">Created by Salrynn</div>
+    </div>
+
+    <!-- Results Screen -->
+    <div class="screen" id="results">
+        <div class="content">
+            <div class="result-card">
+                <h2 style="color: #22C55E; margin-bottom: 1rem;">Quiz Selesai!</h2>
+                
+                <div class="score-display" id="finalScore">120/150</div>
+                <div style="font-size: 1.2rem; color: #94A3B8; margin-bottom: 1rem;">
+                    <span id="percentage">80%</span>
+                </div>
+                
+                <div class="level-badge professional" id="levelBadge">🟣 Professional</div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 80%;"></div>
+                </div>
+                
+                <p id="feedback" style="font-size: 1.1rem; margin: 2rem 0; line-height: 1.6;">
+                    Hebat! Kamu berpikir seperti trader sejati. Pengetahuan trading dan analisis teknikalmu sangat solid!
+                </p>
+                
+                <div>
+                    <button class="btn" onclick="resetQuiz()">Ulangi Quiz</button>
+                    <button class="btn" onclick="showScreen('explanation')">Lihat Pembahasan</button>
+                    <button class="btn btn-success" onclick="showScreen('mainMenu')">Kembali ke Menu</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="credit">Created by Salrynn</div>
+    </div>
+
+    <!-- Explanation Screen -->
+    <div class="screen" id="explanation">
+        <div class="content">
+            <h2 class="title" style="font-size: 2.5rem;">Pembahasan Jawaban</h2>
+            
+            <div style="max-width: 900px; width: 100%; max-height: 60vh; overflow-y: auto;">
+                <div style="background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 1.5rem; margin: 1rem 0;">
+                    <div style="display: grid; grid-template-columns: auto 1fr 2fr; gap: 1rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <strong>No.</strong>
+                        <strong>Jawaban Benar</strong>
+                        <strong>Penjelasan</strong>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: auto 1fr 2fr; gap: 1rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span>1</span>
+                        <span style="color: #22C55E;">B</span>
+                        <span style="font-size: 0.9rem;">Leverage memungkinkan trader menggunakan modal kecil untuk membuka posisi besar, memperbesar potensi profit dan risiko.</span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: auto 1fr 2fr; gap: 1rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span>2</span>
+                        <span style="color: #22C55E;">A</span>
+                        <span style="font-size: 0.9rem;">Whale adalah investor besar yang memiliki crypto dalam jumlah sangat besar dan dapat mempengaruhi harga pasar.</span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: auto 1fr 2fr; gap: 1rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span>3</span>
+                        <span style="color: #22C55E;">C</span>
+                        <span style="font-size: 0.9rem;">Volatilitas tinggi memberikan peluang profit besar dalam waktu singkat, namun juga meningkatkan risiko kerugian.</span>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 2rem; color: #64748B;">
+                        <p>... dan 12 pembahasan lainnya</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-success" onclick="showScreen('mainMenu')">Back to Menu</button>
+        </div>
+        
+        <div class="credit">Created by Salrynn</div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div class="screen" id="settings">
+        <div class="content">
+            <h2 class="title" style="font-size: 2.5rem;">Settings</h2>
+            
+            <div class="settings-panel">
+                <div class="setting-item">
+                    <label>Nama Pemain:</label>
+                    <input type="text" id="playerName" placeholder="Masukkan nama" value="Trader">
+                </div>
+                
+                <div class="setting-item">
+                    <label>Jumlah Soal:</label>
+                    <select id="questionCount">
+                        <option value="5">5 Soal</option>
+                        <option value="10">10 Soal</option>
+                        <option value="15" selected>15 Soal</option>
+                    </select>
+                </div>
+                
+                <div class="setting-item">
+                    <label>Tema:</label>
+                    <select id="theme">
+                        <option value="dark" selected>Gelap</option>
+                        <option value="light">Terang</option>
+                    </select>
+                </div>
+                
+                <div class="setting-item">
+                    <label>Suara:</label>
+                    <select id="sound">
+                        <option value="on">On</option>
+                        <option value="off" selected>Off</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <button class="btn btn-success" onclick="saveSettings()">Save</button>
+                <button class="btn" onclick="showScreen('mainMenu')">Back</button>
+            </div>
+        </div>
+        
+        <div class="credit">Created by Salrynn</div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = -1;
+        let userAnswers = [];
+
+        const questions = [
+            {
+                question: "Apa fungsi utama leverage dalam trading forex?",
+                options: [
+                    "Mengurangi risiko kerugian dalam trading",
+                    "Memperbesar daya beli dengan modal kecil",
+                    "Mengunci profit secara otomatis",
+                    "Menghitung spread mata uang"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apa yang dimaksud dengan 'whale' di pasar cryptocurrency?",
+                options: [
+                    "Investor dengan kepemilikan crypto sangat besar",
+                    "Platform exchange terbesar",
+                    "Algoritma trading otomatis",
+                    "Mata uang digital paling stabil"
+                ],
+                correct: 0
+            },
+            {
+                question: "Mengapa volatilitas tinggi bisa menguntungkan trader?",
+                options: [
+                    "Mengurangi risiko kerugian",
+                    "Membuat harga lebih stabil",
+                    "Memberikan peluang profit besar dalam waktu singkat",
+                    "Menghilangkan spread trading"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa itu 'support level' dalam analisis teknikal?",
+                options: [
+                    "Harga tertinggi yang pernah dicapai",
+                    "Level harga dimana tekanan beli biasanya muncul",
+                    "Rata-rata harga dalam 30 hari",
+                    "Batas maksimal leverage"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apa fungsi Stop Loss dalam trading?",
+                options: [
+                    "Mengunci profit secara otomatis",
+                    "Menambah posisi saat profit",
+                    "Membatasi kerugian dengan menutup posisi otomatis",
+                    "Menghitung pajak trading"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa yang dimaksud dengan 'HODL' dalam komunitas crypto?",
+                options: [
+                    "Strategi trading harian",
+                    "Hold On for Dear Life - memegang aset jangka panjang",
+                    "Teknik analisis fundamental",
+                    "Platform exchange terdesentralisasi"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apa itu 'spread' dalam trading forex?",
+                options: [
+                    "Selisih antara harga bid dan ask",
+                    "Keuntungan maksimal per hari",
+                    "Jumlah lot minimum",
+                    "Waktu trading optimal"
+                ],
+                correct: 0
+            },
+            {
+                question: "Apa fungsi Moving Average dalam analisis teknikal?",
+                options: [
+                    "Menghitung volume trading",
+                    "Menghaluskan pergerakan harga untuk melihat trend",
+                    "Menentukan leverage optimal",
+                    "Mengukur volatilitas pasar"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apa itu 'market cap' dalam cryptocurrency?",
+                options: [
+                    "Harga tertinggi sepanjang masa",
+                    "Jumlah koin yang beredar dikali harga saat ini",
+                    "Volume trading harian",
+                    "Biaya transaksi rata-rata"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apa yang dimaksud dengan 'bull market'?",
+                options: [
+                    "Pasar dengan trend turun berkepanjangan",
+                    "Pasar dengan volatilitas rendah",
+                    "Pasar dengan trend naik berkepanjangan",
+                    "Pasar yang tutup sementara"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa itu 'DeFi' dalam ekosistem cryptocurrency?",
+                options: [
+                    "Decentralized Finance - layanan keuangan tanpa perantara",
+                    "Digital Fiat - mata uang digital pemerintah",
+                    "Derivative Finance - produk turunan crypto",
+                    "Distributed File - sistem penyimpanan terdesentralisasi"
+                ],
+                correct: 0
+            },
+            {
+                question: "Apa fungsi 'resistance level' dalam chart trading?",
+                options: [
+                    "Level dimana harga biasanya berhenti naik",
+                    "Harga terendah dalam sebulan",
+                    "Batas minimum untuk buy order",
+                    "Level keamanan akun trading"
+                ],
+                correct: 0
+            },
+            {
+                question: "Apa itu 'slippage' dalam trading?",
+                options: [
+                    "Keuntungan dari spread",
+                    "Perbedaan antara harga yang diharapkan dan harga eksekusi",
+                    "Biaya administrasi broker",
+                    "Waktu delay dalam eksekusi order"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apa yang dimaksud dengan 'staking' dalam cryptocurrency?",
+                options: [
+                    "Menjual crypto saat harga tinggi",
+                    "Mengunci crypto untuk mendapat reward",
+                    "Trading dengan leverage tinggi",
+                    "Menukar crypto ke fiat"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apa itu 'candlestick pattern' dalam analisis teknikal?",
+                options: [
+                    "Grafik volume trading",
+                    "Pola visual yang menunjukkan pergerakan harga",
+                    "Indikator momentum",
+                    "Sistem peringatan otomatis"
+                ],
+                correct: 1
+            }
+        ];
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'quiz') {
+                startQuiz();
+            }
+        }
+
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            selectedAnswer = -1;
+            updateQuizDisplay();
+        }
+
+        function updateQuizDisplay() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Soal ${currentQuestion + 1} dari ${questions.length}`;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                optionDiv.onclick = () => selectOption(optionDiv, index);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            document.getElementById('nextBtn').disabled = true;
+            selectedAnswer = -1;
+        }
+
+        function selectOption(element, index) {
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedAnswer = index;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (selectedAnswer === -1) return;
+            
+            userAnswers.push(selectedAnswer);
+            
+            if (selectedAnswer === questions[currentQuestion].correct) {
+                score += 10;
+            }
+            
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                showResults();
+            } else {
+                updateQuizDisplay();
+            }
+        }
+
+        function showResults() {
+            const percentage = Math.round((score / (questions.length * 10)) * 100);
+            let level, levelClass, feedback;
+            
+            if (score <= 60) {
+                level = "🟢 Beginner";
+                levelClass = "beginner";
+                feedback = "Masih perlu belajar dasar trading. Pelajari lebih lanjut tentang analisis teknikal dan fundamental!";
+            } else if (score <= 110) {
+                level = "🔵 Intermediate";
+                levelClass = "intermediate";
+                feedback = "Kamu cukup paham, terus asah strategi! Fokus pada manajemen risiko dan psikologi trading.";
+            } else {
+                level = "🟣 Professional";
+                levelClass = "professional";
+                feedback = "Hebat! Kamu berpikir seperti trader sejati. Pengetahuan trading dan analisis teknikalmu sangat solid!";
+            }
+            
+            document.getElementById('finalScore').textContent = `${score}/${questions.length * 10}`;
+            document.getElementById('percentage').textContent = `${percentage}%`;
+            document.getElementById('levelBadge').textContent = level;
+            document.getElementById('levelBadge').className = `level-badge ${levelClass}`;
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+            document.getElementById('feedback').textContent = feedback;
+            
+            showScreen('results');
+        }
+
+        function resetQuiz() {
+            showScreen('quiz');
+        }
+
+        function saveSettings() {
+            const playerName = document.getElementById('playerName').value;
+            const questionCount = document.getElementById('questionCount').value;
+            const theme = document.getElementById('theme').value;
+            const sound = document.getElementById('sound').value;
+            
+            // Simulate saving settings
+            alert(`Settings saved!\nNama: ${playerName}\nJumlah Soal: ${questionCount}\nTema: ${theme}\nSuara: ${sound}`);
+            
+            showScreen('mainMenu');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            showScreen('mainMenu');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98fbba24b354a396',t:'MTc2MDY2MTQ0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
